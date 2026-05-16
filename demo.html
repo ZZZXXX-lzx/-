@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>售后工单智能处理系统 - Multi-Agent Demo</title>
+    <style>
+        :root {
+            --bg: #f0f4f8;
+            --surface: #ffffff;
+            --surface-alt: #f8fafc;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --border: #e2e8f0;
+            --border-light: #f1f5f9;
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --primary-light: #dbeafe;
+            --primary-glow: rgba(59, 130, 246, 0.35);
+            --accent-purple: #8b5cf6;
+            --accent-purple-light: #ede9fe;
+            --accent-purple-glow: rgba(139, 92, 246, 0.35);
+            --accent-orange: #f59e0b;
+            --accent-orange-light: #fef3c7;
+            --accent-orange-glow: rgba(245, 158, 11, 0.35);
+            --accent-teal: #14b8a6;
+            --accent-teal-light: #ccfbf1;
+            --accent-teal-glow: rgba(20, 184, 166, 0.35);
+            --accent-rose: #f43f5e;
+            --accent-rose-light: #ffe4e6;
+            --accent-rose-glow: rgba(244, 63, 94, 0.35);
+            --success: #10b981;
+            --success-light: #d1fae5;
+            --warning: #f59e0b;
+            --warning-light: #fef3c7;
+            --danger: #ef4444;
+            --danger-light: #fee2e2;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.08), 0 4px 10px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.06);
+            --radius-sm: 8px;
+            --radius: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Header */
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 32px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--text);
+            letter-spacing: -0.02em;
+        }
+        .header-logo .logo-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+        }
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: var(--success-light);
+            color: #059669;
+            border: 1px solid #a7f3d0;
+        }
+        .header-badge .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            animation: pulse-dot 1.8s ease-in-out infinite;
+        }
+        @keyframes pulse-dot {
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
+            }
+            50% {
+                box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+            }
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 24px 32px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        /* KPI Cards Row */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+        .kpi-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-light);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            cursor: default;
+        }
+        .kpi-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+        .kpi-card .kpi-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+        }
+        .kpi-card .kpi-icon.blue {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        .kpi-card .kpi-icon.purple {
+            background: var(--accent-purple-light);
+            color: var(--accent-purple);
+        }
+        .kpi-card .kpi-icon.orange {
+            background: var(--accent-orange-light);
+            color: #d97706;
+        }
+        .kpi-card .kpi-icon.teal {
+            background: var(--accent-teal-light);
+            color: #0d9488;
+        }
+        .kpi-card .kpi-value {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text);
+            line-height: 1;
+        }
+        .kpi-card .kpi-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+        .kpi-card .kpi-change {
+            font-size: 0.78rem;
+            margin-top: 6px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .kpi-change.positive {
+            color: #059669;
+        }
+        .kpi-change.negative {
+            color: #ef4444;
+        }
+        .kpi-card .kpi-spark {
+            position: absolute;
+            right: 16px;
+            bottom: 16px;
+            opacity: 0.5;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        /* Left Panel */
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .panel-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-light);
+        }
+        .panel-card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: -0.01em;
+        }
+        .panel-card h3 .section-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        .form-group {
+            margin-bottom: 14px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            letter-spacing: 0.01em;
+        }
+        .form-group select,
+        .form-group textarea,
+        .form-group input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-family: inherit;
+            color: var(--text);
+            background: var(--surface-alt);
+            transition: var(--transition-fast);
+            resize: vertical;
+            outline: none;
+        }
+        .form-group select:focus,
+        .form-group textarea:focus,
+        .form-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            background: #fff;
+        }
+        .form-group textarea {
+            min-height: 90px;
+            line-height: 1.5;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 20px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition-fast);
+            letter-spacing: 0.01em;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+            width: 100%;
+        }
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
+            transform: translateY(-1px);
+        }
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 4px rgba(59, 130, 246, 0.3);
+        }
+        .btn-outline {
+            background: #fff;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            width: 100%;
+        }
+        .btn-outline:hover {
+            background: var(--primary-light);
+        }
+        .btn-sm {
+            padding: 7px 14px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+        }
+        .demo-presets {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .demo-preset-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            border: 2px solid var(--border);
+            background: #fff;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            font-size: 0.85rem;
+            font-family: inherit;
+            text-align: left;
+            color: var(--text);
+            font-weight: 500;
+        }
+        .demo-preset-btn:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            box-shadow: var(--shadow-md);
+        }
+        .demo-preset-btn .preset-type {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            flex-shrink: 0;
+        }
+        .preset-type.fault {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        .preset-type.consult {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+        .preset-type.complaint {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        /* Right Panel - Pipeline */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .pipeline-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 28px 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-light);
+            position: relative;
+            overflow: visible;
+        }
+        .pipeline-card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: -0.01em;
+        }
+        .pipeline-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            flex-wrap: nowrap;
+            position: relative;
+            padding: 10px 0;
+            min-height: 140px;
+        }
+        .agent-node-wrapper {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .agent-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: default;
+            position: relative;
+            z-index: 2;
+            transition: var(--transition);
+        }
+        .agent-node .node-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: #f1f5f9;
+            border: 3px solid #e2e8f0;
+            color: #94a3b8;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            box-shadow: var(--shadow-sm);
+        }
+        .agent-node .node-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #94a3b8;
+            text-align: center;
+            transition: var(--transition);
+            white-space: nowrap;
+            letter-spacing: 0.01em;
+        }
+        .agent-node.active .node-circle {
+            background: #fff;
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 0 12px var(--primary-glow);
+            animation: node-pulse 1.2s ease-in-out infinite;
+            transform: scale(1.08);
+        }
+        .agent-node.active .node-label {
+            color: var(--primary);
+            font-weight: 700;
+        }
+        .agent-node.done .node-circle {
+            background: #ecfdf5;
+            border-color: #10b981;
+            color: #10b981;
+            box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.15);
+        }
+        .agent-node.done .node-label {
+            color: #059669;
+        }
+        .agent-node.processing .node-circle {
+            border-color: #f59e0b;
+            color: #f59e0b;
+            background: #fffbeb;
+            animation: node-pulse 0.7s ease-in-out infinite;
+            box-shadow: 0 0 0 10px rgba(245, 158, 11, 0.25);
+        }
+        @keyframes node-pulse {
+            0%,
+            100% {
+                box-shadow: 0 0 0 8px var(--primary-glow);
+            }
+            50% {
+                box-shadow: 0 0 0 18px rgba(59, 130, 246, 0.05);
+            }
+        }
+        .pipeline-connector {
+            width: 50px;
+            height: 3px;
+            background: #e2e8f0;
+            flex-shrink: 0;
+            margin: 0 4px;
+            border-radius: 2px;
+            transition: all 0.5s ease;
+            position: relative;
+            z-index: 1;
+            align-self: center;
+            margin-bottom: 20px;
+        }
+        .pipeline-connector.lit {
+            background: #10b981;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+        }
+        .pipeline-connector.partial-lit {
+            background: linear-gradient(90deg, #10b981 50%, #e2e8f0 50%);
+            animation: connector-flow 0.8s ease-in-out;
+        }
+        @keyframes connector-flow {
+            0% {
+                background: #e2e8f0;
+            }
+            100% {
+                background: linear-gradient(90deg, #10b981 50%, #e2e8f0 50%);
+            }
+        }
+
+        /* Data packet animation */
+        .data-packet {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #3b82f6;
+            z-index: 10;
+            pointer-events: none;
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.8);
+            animation: packet-travel 1.2s ease-in-out forwards;
+            opacity: 0;
+        }
+        @keyframes packet-travel {
+            0% {
+                opacity: 0;
+                transform: translateX(0);
+            }
+            20% {
+                opacity: 1;
+            }
+            80% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(var(--travel-distance));
+            }
+        }
+
+        /* Processing Log */
+        .log-card {
+            background: #1e293b;
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid #334155;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', 'Menlo', monospace;
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            line-height: 1.7;
+        }
+        .log-card h3 {
+            color: #e2e8f0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .log-entry {
+            padding: 3px 0;
+            border-bottom: 1px solid #33415555;
+            display: flex;
+            gap: 10px;
+            animation: log-fade-in 0.3s ease-out;
+        }
+        @keyframes log-fade-in {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .log-time {
+            color: #64748b;
+            flex-shrink: 0;
+        }
+        .log-agent {
+            color: #60a5fa;
+            flex-shrink: 0;
+            font-weight: 600;
+            min-width: 70px;
+        }
+        .log-agent.purple {
+            color: #a78bfa;
+        }
+        .log-agent.orange {
+            color: #fbbf24;
+        }
+        .log-agent.teal {
+            color: #2dd4bf;
+        }
+        .log-agent.rose {
+            color: #fb7185;
+        }
+        .log-msg {
+            color: #cbd5e1;
+        }
+        .log-highlight {
+            color: #fbbf24;
+            font-weight: 600;
+        }
+
+        /* Result Card */
+        .result-card {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            border: 2px solid #e2e8f0;
+            box-shadow: var(--shadow-md);
+            transition: all 0.4s ease;
+            display: none;
+        }
+        .result-card.show {
+            display: block;
+            animation: result-slide-in 0.5s ease-out;
+        }
+        @keyframes result-slide-in {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .result-card.human-escalation {
+            border-color: #f59e0b;
+            background: #fffdf5;
+        }
+        .result-card.auto-resolved {
+            border-color: #10b981;
+            background: #f9fefb;
+        }
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        .result-badge {
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+        .result-badge.auto {
+            background: #d1fae5;
+            color: #059669;
+        }
+        .result-badge.manual {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        .result-content {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        .result-content .highlight-box {
+            background: #f8fafc;
+            border-left: 3px solid #3b82f6;
+            padding: 10px 14px;
+            border-radius: 0 6px 6px 0;
+            margin: 8px 0;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        /* Ticket List */
+        .ticket-list-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+        }
+        .ticket-list-card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: -0.01em;
+        }
+        .ticket-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .ticket-table th {
+            text-align: left;
+            padding: 10px 12px;
+            background: #f8fafc;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.78rem;
+            letter-spacing: 0.02em;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .ticket-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+        .ticket-table tr:hover td {
+            background: #fafbfc;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.73rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+        .status-badge.resolved {
+            background: #d1fae5;
+            color: #059669;
+        }
+        .status-badge.escalated {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        .status-badge.processing {
+            background: #dbeafe;
+            color: #2563eb;
+            animation: status-pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes status-pulse {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.6;
+            }
+        }
+        .type-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+        .type-badge.fault {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        .type-badge.consult {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+        .type-badge.complaint {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 80px;
+            right: 32px;
+            background: #1e293b;
+            color: #fff;
+            padding: 14px 20px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.85rem;
+            z-index: 200;
+            box-shadow: var(--shadow-xl);
+            animation: toast-in 0.4s ease-out, toast-out 0.4s 2.5s ease-in forwards;
+            letter-spacing: 0.01em;
+        }
+        @keyframes toast-in {
+            from {
+                opacity: 0;
+                transform: translateX(60px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        @keyframes toast-out {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(60px);
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            .kpi-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .pipeline-container {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .pipeline-connector {
+                width: 30px;
+                margin: 0 2px;
+            }
+            .agent-node .node-circle {
+                width: 48px;
+                height: 48px;
+                font-size: 1.2rem;
+            }
+            .agent-node .node-label {
+                font-size: 0.68rem;
+            }
+        }
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 12px;
+                gap: 12px;
+            }
+            .kpi-row {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .kpi-card {
+                padding: 14px 16px;
+            }
+            .kpi-card .kpi-value {
+                font-size: 1.4rem;
+            }
+            .header {
+                padding: 0 16px;
+                height: 52px;
+            }
+            .header-logo {
+                font-size: 1rem;
+            }
+            .header-logo .logo-icon {
+                width: 30px;
+                height: 30px;
+                font-size: 1rem;
+            }
+            .pipeline-container {
+                flex-wrap: wrap;
+                gap: 4px;
+            }
+            .pipeline-connector {
+                width: 16px;
+                height: 2px;
+                margin: 0 1px;
+            }
+            .agent-node .node-circle {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+                border-width: 2px;
+            }
+            .agent-node .node-label {
+                font-size: 0.6rem;
+            }
+            .ticket-table {
+                font-size: 0.7rem;
+            }
+            .ticket-table th,
+            .ticket-table td {
+                padding: 6px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-logo">
+            <div class="logo-icon">⚙️</div>
+            <span>售后工单智能处理系统</span>
+        </div>
+        <div class="header-badge">
+            <span class="pulse-dot"></span> 系统运行中 · Multi-Agent
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- KPI Row -->
+        <div class="kpi-row">
+            <div class="kpi-card">
+                <div class="kpi-icon blue">⏱️</div>
+                <div class="kpi-value" id="kpi-response-time">10<span style="font-size:0.5em;font-weight:500;"> 分钟</span></div>
+                <div class="kpi-label">平均响应时长</div>
+                <div class="kpi-change positive">↓ 92% 从2小时缩短</div>
+                <div class="kpi-spark">━━━📉</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon purple">🤖</div>
+                <div class="kpi-value" id="kpi-auto-rate">65<span style="font-size:0.5em;font-weight:500;">%</span></div>
+                <div class="kpi-label">人工介入率降低</div>
+                <div class="kpi-change positive">↓ 65% 自动处理率提升</div>
+                <div class="kpi-spark">━━━📊</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon orange">🔄</div>
+                <div class="kpi-value" id="kpi-repeat-rate">40<span style="font-size:0.5em;font-weight:500;">%</span></div>
+                <div class="kpi-label">重复咨询率下降</div>
+                <div class="kpi-change positive">↓ 40% 首次解决率提升</div>
+                <div class="kpi-spark">━━━📉</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon teal">📈</div>
+                <div class="kpi-value" id="kpi-daily-volume">3<span style="font-size:0.5em;font-weight:500;"> 倍</span></div>
+                <div class="kpi-label">日均处理工单量提升</div>
+                <div class="kpi-change positive">↑ 300% 处理效率飞跃</div>
+                <div class="kpi-spark">━━━🚀</div>
+            </div>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="content-grid">
+            <!-- Left Panel -->
+            <div class="left-panel">
+                <!-- Ticket Submission -->
+                <div class="panel-card">
+                    <h3><span class="section-icon">📝</span>提交新工单</h3>
+                    <div class="form-group">
+                        <label>问题类型</label>
+                        <select id="ticket-type">
+                            <option value="fault">🔧 故障类</option>
+                            <option value="consult">💬 咨询类</option>
+                            <option value="complaint">⚠️ 投诉类</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>产品类型</label>
+                        <select id="ticket-product">
+                            <option value="洗衣机">🫧 洗衣机</option>
+                            <option value="冰箱">❄️ 冰箱</option>
+                            <option value="空调">🌬️ 空调</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>问题描述</label>
+                        <textarea id="ticket-desc" placeholder="请详细描述您遇到的问题...&#10;例如：洗衣机在洗涤过程中突然停止，显示屏出现E3错误代码，无法排水..."></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="submitTicket()">
+                        🚀 提交工单并处理
+                    </button>
+                </div>
+
+                <!-- Demo Presets -->
+                <div class="panel-card">
+                    <h3><span class="section-icon">🎯</span>快速演示场景</h3>
+                    <div class="demo-presets">
+                        <button class="demo-preset-btn" onclick="demoPreset('fault')">
+                            <span class="preset-type fault">故障</span>
+                            <span>洗衣机不排水 · E3错误</span>
+                        </button>
+                        <button class="demo-preset-btn" onclick="demoPreset('consult')">
+                            <span class="preset-type consult">咨询</span>
+                            <span>冰箱温度调节方法</span>
+                        </button>
+                        <button class="demo-preset-btn" onclick="demoPreset('complaint')">
+                            <span class="preset-type complaint">投诉</span>
+                            <span>安装服务态度投诉</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ticket List -->
+                <div class="ticket-list-card">
+                    <h3><span class="section-icon">📋</span>近期工单记录</h3>
+                    <div style="overflow-x:auto;">
+                        <table class="ticket-table">
+                            <thead>
+                                <tr>
+                                    <th>工单ID</th>
+                                    <th>类型</th>
+                                    <th>状态</th>
+                                    <th>耗时</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ticket-table-body">
+                                <!-- Filled by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel -->
+            <div class="right-panel">
+                <!-- Agent Pipeline -->
+                <div class="pipeline-card" id="pipeline-card">
+                    <h3>🧬 Agent 协作流水线 <span style="font-weight:400;font-size:0.8rem;color:#94a3b8;">— 长链推理闭环</span></h3>
+                    <div class="pipeline-container" id="pipeline-container">
+                        <!-- Agent nodes will be rendered by JS -->
+                    </div>
+                    <div style="text-align:center;margin-top:4px;font-size:0.75rem;color:#94a3b8;" id="pipeline-status">
+                        等待工单提交...
+                    </div>
+                </div>
+
+                <!-- Processing Log -->
+                <div class="log-card" id="log-card">
+                    <h3>📟 处理日志终端</h3>
+                    <div id="log-content">
+                        <div class="log-entry">
+                            <span class="log-time">--:--:--</span>
+                            <span class="log-agent">系统</span>
+                            <span class="log-msg">系统就绪，等待工单输入...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Result Display -->
+                <div class="result-card" id="result-card">
+                    <div class="result-header" id="result-header"></div>
+                    <div class="result-content" id="result-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast container -->
+    <div id="toast-container"></div>
+
+    <script>
+        // ==================== STATE MANAGEMENT ====================
+        const state = {
+            tickets: [],
+            ticketCounter: 6,
+            isProcessing: false,
+            currentProcessingTicketId: null,
+        };
+
+        // Agent definitions
+        const agents = [
+            { id: 'intent', name: '意图识别', icon: '🧠', colorClass: 'blue', logClass: '' },
+            { id: 'knowledge', name: '知识检索', icon: '📚', colorClass: 'purple', logClass: 'purple' },
+            { id: 'tool', name: '工具调用', icon: '🔧', colorClass: 'orange', logClass: 'orange' },
+            { id: 'response', name: '响应生成', icon: '✍️', colorClass: 'teal', logClass: 'teal' },
+            { id: 'decision', name: '流转决策', icon: '🔀', colorClass: 'rose', logClass: 'rose' },
+        ];
+
+        // Knowledge base mock
+        const knowledgeBase = {
+            '洗衣机': {
+                '不排水': {
+                    solution: '检查排水管是否弯折或堵塞，清理排水过滤器。若问题持续，可能是排水泵故障，需预约维修。',
+                    steps: ['检查排水管弯折', '清理过滤器', '测试排水泵', '确认控制板信号'],
+                    confidence: 0.94,
+                },
+                'E3': {
+                    solution: 'E3错误代码表示排水异常。请先关闭电源，清理排水过滤器（位于机身右下角），重新启动后选择"单排水"程序测试。',
+                    steps: ['断电重启', '清理排水过滤器', '运行排水测试', '检查排水管路'],
+                    confidence: 0.96,
+                },
+                '噪音': {
+                    solution: '检查洗衣机是否放置平稳，衣物是否均匀分布。若为尖锐噪音，可能轴承磨损，建议联系售后。',
+                    steps: ['检查水平度', '重新分布衣物', '检查减震垫', '听诊轴承部位'],
+                    confidence: 0.88,
+                },
+            },
+            '冰箱': {
+                '温度': {
+                    solution: '冷藏室建议温度3-5°C，冷冻室-18°C。可通过控制面板调节。若温度异常，检查门封条是否严密、冷凝器是否积灰。',
+                    steps: ['检查温控设置', '检测门封条', '清洁冷凝器', '验证传感器读数'],
+                    confidence: 0.91,
+                },
+                '结霜': {
+                    solution: '少量结霜属正常现象。若结霜严重，检查门是否关严、门封条是否老化。建议每月手动除霜一次。',
+                    steps: ['检查门封密闭性', '确认使用习惯', '检查除霜加热器', '评估环境湿度'],
+                    confidence: 0.87,
+                },
+            },
+            '空调': {
+                '不制冷': {
+                    solution: '首先检查遥控器模式设置是否为"制冷"，温度设定是否低于室温。清洁过滤网，确保室外机通风良好。若仍不制冷，可能是制冷剂不足。',
+                    steps: ['确认模式设置', '清洁过滤网', '检查室外机散热', '检测制冷剂压力'],
+                    confidence: 0.93,
+                },
+                '遥控器': {
+                    solution: '检查遥控器电池，尝试靠近室内机操作。若仍无效，可使用面板应急按钮，或更换遥控器。',
+                    steps: ['更换电池', '检查红外发射', '测试应急按钮', '确认接收模块'],
+                    confidence: 0.95,
+                },
+            },
+        };
+
+        // Initial demo tickets
+        const initialTickets = [
+            { id: 'TKT-20240115-001', type: 'fault', product: '洗衣机', desc: '洗衣机不排水，显示E3错误代码',
+                status: 'resolved', duration: '8分钟', result: 'auto', escalation: false },
+            { id: 'TKT-20240115-002', type: 'consult', product: '冰箱', desc: '冰箱冷藏室温度如何调节？', status: 'resolved',
+                duration: '3分钟', result: 'auto', escalation: false },
+            { id: 'TKT-20240115-003', type: 'complaint', product: '空调', desc: '安装师傅迟到2小时，服务态度恶劣',
+                status: 'escalated', duration: '15分钟', result: 'manual', escalation: true },
+            { id: 'TKT-20240115-004', type: 'fault', product: '空调', desc: '空调开机后不制冷，外机风扇不转', status: 'processing',
+                duration: '处理中...', result: null, escalation: null },
+            { id: 'TKT-20240115-005', type: 'consult', product: '洗衣机', desc: '洗衣机童锁功能如何解除？', status: 'resolved',
+                duration: '5分钟', result: 'auto', escalation: false },
+        ];
+
+        // ==================== INITIALIZATION ====================
+        function init() {
+            state.tickets = [...initialTickets];
+            renderPipeline();
+            renderTicketTable();
+            updateLogEntry('系统', '系统就绪，等待工单输入...');
+            document.getElementById('pipeline-status').textContent = '等待工单提交...';
+            document.getElementById('result-card').classList.remove('show', 'human-escalation', 'auto-resolved');
+        }
+
+        function renderPipeline() {
+            const container = document.getElementById('pipeline-container');
+            let html = '';
+            agents.forEach((agent, index) => {
+                html += `
+                <div class="agent-node-wrapper">
+                    <div class="agent-node" id="agent-node-${agent.id}" data-agent="${agent.id}">
+                        <div class="node-circle">${agent.icon}</div>
+                        <div class="node-label">${agent.name}</div>
+                    </div>
+                </div>`;
+                if (index < agents.length - 1) {
+                    html +=
+                        `<div class="pipeline-connector" id="connector-${index}" data-from="${agents[index].id}" data-to="${agents[index+1].id}"></div>`;
+                }
+            });
+            container.innerHTML = html;
+        }
+
+        function renderTicketTable() {
+            const tbody = document.getElementById('ticket-table-body');
+            const allTickets = [...state.tickets];
+            // Sort: newest first (by ID)
+            allTickets.sort((a, b) => b.id.localeCompare(a.id));
+            tbody.innerHTML = allTickets.map(t => {
+                const statusClass = t.status === 'resolved' ? 'resolved' : t.status === 'escalated' ?
+                    'escalated' : 'processing';
+                const statusText = t.status === 'resolved' ? '✅ 已处理' : t.status === 'escalated' ?
+                    '👤 已转人工' : '⏳ 处理中';
+                const typeClass = t.type === 'fault' ? 'fault' : t.type === 'consult' ? 'consult' :
+                    'complaint';
+                const typeText = t.type === 'fault' ? '故障' : t.type === 'consult' ? '咨询' : '投诉';
+                return `
+                <tr>
+                    <td><strong>${t.id}</strong></td>
+                    <td><span class="type-badge ${typeClass}">${typeText}</span></td>
+                    <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    <td>${t.duration}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function updateLogEntry(agentName, message, logClass = '') {
+            const logContent = document.getElementById('log-content');
+            const now = new Date();
+            const timeStr = now.toTimeString().slice(0, 8);
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-entry';
+            logEntry.innerHTML = `
+                <span class="log-time">${timeStr}</span>
+                <span class="log-agent ${logClass}">[${agentName}]</span>
+                <span class="log-msg">${message}</span>
+            `;
+            logContent.appendChild(logEntry);
+            // Auto scroll
+            const logCard = document.getElementById('log-card');
+            logCard.scrollTop = logCard.scrollHeight;
+            // Keep max 30 entries
+            while (logContent.children.length > 30) {
+                logContent.removeChild(logContent.firstChild);
+            }
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                if (toast.parentNode) toast.parentNode.removeChild(toast);
+            }, 3000);
+        }
+
+        function resetAllAgentNodes() {
+            agents.forEach(agent => {
+                const node = document.getElementById(`agent-node-${agent.id}`);
+                if (node) {
+                    node.classList.remove('active', 'done', 'processing');
+                }
+            });
+            document.querySelectorAll('.pipeline-connector').forEach(conn => {
+                conn.classList.remove('lit', 'partial-lit');
+            });
+            document.getElementById('pipeline-status').textContent = '等待工单提交...';
+            document.getElementById('result-card').classList.remove('show', 'human-escalation', 'auto-resolved');
+            // Clear log
+            const logContent = document.getElementById('log-content');
+            logContent.innerHTML = `
+                <div class="log-entry">
+                    <span class="log-time">--:--:--</span>
+                    <span class="log-agent">系统</span>
+                    <span class="log-msg">系统就绪，等待新工单...</span>
+                </div>`;
+        }
+
+        function setAgentState(agentId, stateType) {
+            const node = document.getElementById(`agent-node-${agentId}`);
+            if (!node) return;
+            node.classList.remove('active', 'done', 'processing');
+            if (stateType === 'active') node.classList.add('active');
+            if (stateType === 'done') node.classList.add('done');
+            if (stateType === 'processing') node.classList.add('processing');
+        }
+
+        function setConnectorState(index, stateType) {
+            const connector = document.getElementById(`connector-${index}`);
+            if (!connector) return;
+            connector.classList.remove('lit', 'partial-lit');
+            if (stateType === 'lit') connector.classList.add('lit');
+            if (stateType === 'partial') connector.classList.add('partial-lit');
+        }
+
+        function animateDataPacket(fromAgentId, toAgentId) {
+            const fromNode = document.getElementById(`agent-node-${fromAgentId}`);
+            const toNode = document.getElementById(`agent-node-${toAgentId}`);
+            if (!fromNode || !toNode) return;
+
+            const fromCircle = fromNode.querySelector('.node-circle');
+            const toCircle = toNode.querySelector('.node-circle');
+            if (!fromCircle || !toCircle) return;
+
+            const fromRect = fromCircle.getBoundingClientRect();
+            const toRect = toCircle.getBoundingClientRect();
+            const distance = toRect.left - fromRect.left;
+
+            const packet = document.createElement('div');
+            packet.className = 'data-packet';
+            packet.style.cssText = `
+                position: fixed;
+                left: ${fromRect.left + fromRect.width / 2 - 4}px;
+                top: ${fromRect.top + fromRect.height / 2 - 4}px;
+                --travel-distance: ${distance}px;
+                z-index: 999;
+            `;
+            document.body.appendChild(packet);
+
+            // Trigger animation
+            requestAnimationFrame(() => {
+                packet.style.opacity = '1';
+                packet.style.transform = `translateX(${distance}px)`;
+            });
+
+            setTimeout(() => {
+                if (packet.parentNode) packet.parentNode.removeChild(packet);
+            }, 1300);
+        }
+
+        // ==================== CORE PROCESSING LOGIC ====================
+        async function processTicket(ticketData) {
+            if (state.isProcessing) {
+                showToast('⚠️ 当前有工单正在处理中，请稍候...');
+                return;
+            }
+
+            state.isProcessing = true;
+            state.currentProcessingTicketId = ticketData.id;
+            resetAllAgentNodes();
+
+            const pipelineStatus = document.getElementById('pipeline-status');
+            pipelineStatus.textContent = '🔍 开始处理工单...';
+
+            updateLogEntry('系统', `收到新工单: ${ticketData.id} - ${ticketData.desc}`);
+
+            try {
+                // ===== STEP 1: 意图识别 Agent =====
+                setAgentState('intent', 'active');
+                pipelineStatus.textContent = '🧠 意图识别Agent 分析中...';
+                updateLogEntry('意图识别', '启动多轮语义理解...');
+                await sleep(600);
+                updateLogEntry('意图识别', '解析工单文本，提取关键语义特征...');
+                await sleep(500);
+
+                let intentResult;
+                if (ticketData.type === 'fault') {
+                    intentResult = { type: '故障类', confidence: 0.95, keywords: ['故障', '异常', '不工作'],
+                        urgency: 'high' };
+                } else if (ticketData.type === 'consult') {
+                    intentResult = { type: '咨询类', confidence: 0.92, keywords: ['如何', '怎么', '方法'],
+                    urgency: 'low' };
+                } else {
+                    intentResult = { type: '投诉类', confidence: 0.88, keywords: ['投诉', '不满意', '态度'],
+                    urgency: 'critical' };
+                }
+                updateLogEntry('意图识别',
+                    `分类完成: <span class="log-highlight">${intentResult.type}</span> (置信度: ${(intentResult.confidence*100).toFixed(0)}%) 紧急度: ${intentResult.urgency}`
+                    );
+                setAgentState('intent', 'done');
+                setConnectorState(0, 'partial');
+                animateDataPacket('intent', 'knowledge');
+                await sleep(400);
+
+                // ===== STEP 2: 知识检索 Agent (长链推理) =====
+                setAgentState('knowledge', 'active');
+                setConnectorState(0, 'lit');
+                pipelineStatus.textContent = '📚 知识检索Agent 长链推理中...';
+                updateLogEntry('知识检索', '🔍 步骤1: 在知识库中初步检索...');
+                await sleep(500);
+
+                // Find matching knowledge
+                let matchedKnowledge = null;
+                const productKB = knowledgeBase[ticketData.product];
+                if (productKB) {
+                    for (const [keyword, entry] of Object.entries(productKB)) {
+                        if (ticketData.desc.includes(keyword)) {
+                            matchedKnowledge = { keyword, ...entry };
+                            break;
+                        }
+                    }
+                    // Fallback: try partial match
+                    if (!matchedKnowledge) {
+                        const descLower = ticketData.desc.toLowerCase();
+                        for (const [keyword, entry] of Object.entries(productKB)) {
+                            if (descLower.includes(keyword.toLowerCase()) || keyword.includes(ticketData.desc.slice(0,
+                                    3))) {
+                                matchedKnowledge = { keyword, ...entry };
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (!matchedKnowledge) {
+                    matchedKnowledge = {
+                        keyword: '通用',
+                        solution: '根据您的描述，建议联系售后客服进行详细诊断。我们的专业工程师将为您提供进一步帮助。',
+                        steps: ['收集详细信息', '远程诊断', '安排上门'],
+                        confidence: 0.6,
+                    };
+                }
+
+                updateLogEntry('知识检索', `📊 步骤2: 匹配到关键词"${matchedKnowledge.keyword}"，相关性评分...`);
+                await sleep(400);
+                updateLogEntry('知识检索', `✅ 步骤3: 方案验证 - 适用于${ticketData.product}，置信度: ${(matchedKnowledge.confidence*100).toFixed(0)}%`);
+                await sleep(300);
+                updateLogEntry('知识检索', `🎯 步骤4: 输出最优方案 (${matchedKnowledge.steps.length}步操作)`);
+                updateLogEntry('知识检索',
+                    `   └─ 推理链: ${matchedKnowledge.steps.map((s,i)=>`[${i+1}]${s}`).join(' → ')}`);
+                setAgentState('knowledge', 'done');
+                setConnectorState(1, 'partial');
+                animateDataPacket('knowledge', 'tool');
+                await sleep(400);
+
+                // ===== STEP 3: 工具调用 Agent =====
+                setAgentState('tool', 'active');
+                setConnectorState(1, 'lit');
+                pipelineStatus.textContent = '🔧 工具调用Agent 查询数据中...';
+                updateLogEntry('工具调用', '📡 查询用户订单信息...');
+                await sleep(400);
+                const orderInfo = {
+                    orderId: 'ORD-' + Math.random().toString(36).slice(2, 10).toUpperCase(),
+                    purchaseDate: randomDate(2023, 2024),
+                    warranty: Math.random() > 0.3 ? '保修期内' : '已过保',
+                    model: ticketData.product + '-' + ['X1', 'Pro', 'Max', 'Smart'][Math.floor(Math.random() * 4)],
+                };
+                updateLogEntry('工具调用',
+                    `   └─ 订单: ${orderInfo.orderId} | 型号: ${orderInfo.model} | ${orderInfo.warranty} | 购买于 ${orderInfo.purchaseDate}`
+                    );
+                await sleep(300);
+                updateLogEntry('工具调用', '🔍 查询设备序列号及历史维修记录...');
+                await sleep(400);
+                const deviceInfo = {
+                    sn: 'SN-' + Math.random().toString(36).slice(2, 10).toUpperCase(),
+                    repairHistory: Math.random() > 0.6 ? '无历史维修' : '1次历史维修(2024-03)',
+                    firmwareVersion: 'v' + (Math.floor(Math.random() * 5) + 2) + '.' + Math.floor(Math.random() * 10),
+                };
+                updateLogEntry('工具调用',
+                    `   └─ SN: ${deviceInfo.sn} | ${deviceInfo.repairHistory} | 固件: ${deviceInfo.firmwareVersion}`);
+                updateLogEntry('工具调用', '✅ 数据补充完成，传递给响应生成Agent');
+                setAgentState('tool', 'done');
+                setConnectorState(2, 'partial');
+                animateDataPacket('tool', 'response');
+                await sleep(400);
+
+                // ===== STEP 4: 响应生成 Agent =====
+                setAgentState('response', 'active');
+                setConnectorState(2, 'lit');
+                pipelineStatus.textContent = '✍️ 响应生成Agent 构建回复中...';
+                updateLogEntry('响应生成', '📝 基于知识库方案生成标准化回复...');
+                await sleep(500);
+                const generatedResponse = `尊敬的客户，您好！\n\n关于您反馈的${ticketData.product}问题（${ticketData.desc}），我们已为您匹配到以下解决方案：\n\n🔧 ${matchedKnowledge.solution}\n\n📋 建议操作步骤：\n${matchedKnowledge.steps.map((s,i)=>`  ${i+1}. ${s}`).join('\n')}\n\n📌 您的产品型号：${orderInfo.model}（${orderInfo.warranty}）\n\n如有疑问，可回复本工单，我们将持续为您服务。`;
+                updateLogEntry('响应生成', `✅ 标准化回复已生成 (${generatedResponse.length}字符)`);
+                setAgentState('response', 'done');
+                setConnectorState(3, 'partial');
+                animateDataPacket('response', 'decision');
+                await sleep(400);
+
+                // ===== STEP 5: 流转决策 Agent =====
+                setAgentState('decision', 'active');
+                setConnectorState(3, 'lit');
+                pipelineStatus.textContent = '🔀 流转决策Agent 判断中...';
+                updateLogEntry('流转决策', '⚖️ 评估是否需要人工介入...');
+                await sleep(500);
+
+                let needsHuman = false;
+                let escalationReason = '';
+                if (ticketData.type === 'complaint') {
+                    needsHuman = true;
+                    escalationReason = '投诉类工单需人工处理，保障客户满意度';
+                } else if (matchedKnowledge.confidence < 0.7) {
+                    needsHuman = true;
+                    escalationReason = '知识库匹配置信度较低，需人工复核';
+                } else if (ticketData.type === 'fault' && matchedKnowledge.confidence < 0.85) {
+                    needsHuman = true;
+                    escalationReason = '复杂故障建议人工确认后派单';
+                }
+
+                if (needsHuman) {
+                    updateLogEntry('流转决策',
+                        `⚠️ <span class="log-highlight">需要人工介入</span> - ${escalationReason}`);
+                    updateLogEntry('流转决策', '📤 自动分配至: 售后技术支持部（优先级: 高）');
+                    pipelineStatus.textContent = '🔀 决策: 转人工处理 → 售后技术支持部';
+                    setAgentState('decision', 'processing');
+                } else {
+                    updateLogEntry('流转决策', '✅ <span class="log-highlight">可自动处理</span> - 方案置信度充足');
+                    updateLogEntry('流转决策', '📤 自动回复客户，工单标记为已解决');
+                    pipelineStatus.textContent = '🔀 决策: 自动处理完成 ✅';
+                    setAgentState('decision', 'done');
+                }
+
+                // Update ticket
+                const ticket = state.tickets.find(t => t.id === ticketData.id);
+                if (ticket) {
+                    ticket.status = needsHuman ? 'escalated' : 'resolved';
+                    ticket.duration = needsHuman ? '12分钟' : '6分钟';
+                    ticket.result = needsHuman ? 'manual' : 'auto';
+                    ticket.escalation = needsHuman;
+                }
+
+                // Show result
+                await sleep(500);
+                showResult(ticketData, needsHuman, generatedResponse, escalationReason, matchedKnowledge);
+                renderTicketTable();
+                updateLogEntry('系统', `🏁 工单 ${ticketData.id} 处理完成 | 状态: ${needsHuman?'已转人工':'已自动解决'}`);
+                showToast(needsHuman ? '🔀 工单已转接至人工客服' : '✅ 工单已自动处理完成！');
+
+            } catch (err) {
+                updateLogEntry('系统', `❌ 处理异常: ${err.message}`);
+                pipelineStatus.textContent = '❌ 处理出错，请重试';
+                showToast('❌ 处理过程出现异常');
+            } finally {
+                state.isProcessing = false;
+                state.currentProcessingTicketId = null;
+                // Ensure all connectors are lit if completed
+                if (document.getElementById('agent-node-decision')?.classList.contains('done') ||
+                    document.getElementById('agent-node-decision')?.classList.contains('processing')) {
+                    for (let i = 0; i < 4; i++) {
+                        setConnectorState(i, 'lit');
+                    }
+                }
+            }
+        }
+
+        function showResult(ticketData, needsHuman, response, reason, knowledge) {
+            const resultCard = document.getElementById('result-card');
+            const resultHeader = document.getElementById('result-header');
+            const resultContent = document.getElementById('result-content');
+
+            resultCard.classList.remove('show', 'human-escalation', 'auto-resolved');
+            void resultCard.offsetWidth; // Force reflow
+
+            if (needsHuman) {
+                resultCard.classList.add('human-escalation');
+                resultHeader.innerHTML = `
+                    <span>🔀</span>
+                    <span>流转决策：需人工介入</span>
+                    <span class="result-badge manual">已转人工</span>
+                `;
+                resultContent.innerHTML = `
+                    <p><strong>原因：</strong>${reason}</p>
+                    <p><strong>分配部门：</strong>售后技术支持部</p>
+                    <p><strong>优先级：</strong>🔴 高优先级</p>
+                    <div class="highlight-box">
+                        <strong>💡 系统建议方案（供人工参考）：</strong><br>
+                        ${knowledge.solution}
+                    </div>
+                    <p style="font-size:0.8rem;color:#94a3b8;">预计人工响应时间：30分钟内</p>
+                `;
+            } else {
+                resultCard.classList.add('auto-resolved');
+                resultHeader.innerHTML = `
+                    <span>✅</span>
+                    <span>自动处理完成</span>
+                    <span class="result-badge auto">AI自动回复</span>
+                `;
+                resultContent.innerHTML = `
+                    <div class="highlight-box">${response.replace(/\n/g, '<br>')}</div>
+                    <p style="font-size:0.8rem;color:#94a3b8;">⏱️ 全流程耗时约6分钟 | 置信度: ${(knowledge.confidence*100).toFixed(0)}%</p>
+                `;
+            }
+            resultCard.classList.add('show');
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // ==================== ACTIONS ====================
+        function submitTicket() {
+            if (state.isProcessing) {
+                showToast('⚠️ 请等待当前工单处理完成');
+                return;
+            }
+            const type = document.getElementById('ticket-type').value;
+            const product = document.getElementById('ticket-product').value;
+            const desc = document.getElementById('ticket-desc').value.trim();
+
+            if (!desc) {
+                showToast('⚠️ 请填写问题描述');
+                document.getElementById('ticket-desc').focus();
+                return;
+            }
+
+            const ticketId = `TKT-${new Date().toISOString().slice(0,10).replace(/-/g,'')}-${String(state.ticketCounter).padStart(3,'0')}`;
+            state.ticketCounter++;
+
+            const ticketData = {
+                id: ticketId,
+                type,
+                product,
+                desc,
+                status: 'processing',
+                duration: '处理中...',
+                result: null,
+                escalation: null,
+            };
+
+            state.tickets.unshift(ticketData);
+            renderTicketTable();
+            resetAllAgentNodes();
+            document.getElementById('result-card').classList.remove('show', 'human-escalation', 'auto-resolved');
+            updateLogEntry('系统', `📨 新工单已提交: ${ticketId}`);
+            showToast('📨 工单已提交，开始处理...');
+
+            // Scroll to pipeline
+            document.getElementById('pipeline-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            // Start processing
+            processTicket(ticketData);
+        }
+
+        function demoPreset(type) {
+            if (state.isProcessing) {
+                showToast('⚠️ 请等待当前工单处理完成');
+                return;
+            }
+
+            let product, desc;
+            if (type === 'fault') {
+                product = '洗衣机';
+                desc = '洗衣机在洗涤过程中突然停止，显示屏出现E3错误代码，无法排水，洗衣机内有积水';
+            } else if (type === 'consult') {
+                product = '冰箱';
+                desc = '冰箱冷藏室温度如何调节？感觉冷藏室不够冷，食物保存时间变短了';
+            } else {
+                product = '空调';
+                desc = '安装师傅预约上午9点，结果11点才到，而且安装过程中态度很差，对墙壁造成了损坏';
+            }
+
+            document.getElementById('ticket-type').value = type;
+            document.getElementById('ticket-product').value = product;
+            document.getElementById('ticket-desc').value = desc;
+
+            const ticketId = `TKT-${new Date().toISOString().slice(0,10).replace(/-/g,'')}-${String(state.ticketCounter).padStart(3,'0')}`;
+            state.ticketCounter++;
+
+            const ticketData = {
+                id: ticketId,
+                type,
+                product,
+                desc,
+                status: 'processing',
+                duration: '处理中...',
+                result: null,
+                escalation: null,
+            };
+
+            state.tickets.unshift(ticketData);
+            renderTicketTable();
+            resetAllAgentNodes();
+            document.getElementById('result-card').classList.remove('show', 'human-escalation', 'auto-resolved');
+            updateLogEntry('系统', `🎯 [演示模式] 新工单已提交: ${ticketId} (${type==='fault'?'故障':type==='consult'?'咨询':'投诉'}类)`);
+            showToast(`🎯 演示模式：${type==='fault'?'故障类':type==='consult'?'咨询类':'投诉类'}工单已提交`);
+
+            document.getElementById('pipeline-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            processTicket(ticketData);
+        }
+
+        // ==================== UTILS ====================
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function randomDate(startYear, endYear) {
+            const year = startYear + Math.floor(Math.random() * (endYear - startYear + 1));
+            const month = Math.floor(Math.random() * 12) + 1;
+            const day = Math.floor(Math.random() * 28) + 1;
+            return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        }
+
+        // Keyboard shortcut
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                submitTicket();
+            }
+            if (e.ctrlKey && e.key === '1') {
+                demoPreset('fault');
+            }
+            if (e.ctrlKey && e.key === '2') {
+                demoPreset('consult');
+            }
+            if (e.ctrlKey && e.key === '3') {
+                demoPreset('complaint');
+            }
+        });
+
+        // ==================== STARTUP ====================
+        init();
+        console.log('🚀 售后工单智能处理系统 Demo 已就绪');
+        console.log('  Multi-Agent 协作流水线: 意图识别 → 知识检索(长链推理) → 工具调用 → 响应生成 → 流转决策');
+        console.log('  快捷键: Ctrl+Enter 提交工单 | Ctrl+1/2/3 快速演示');
+        console.log('  点击左侧"快速演示场景"按钮体验完整流程');
+    </script>
+</body>
+</html>
